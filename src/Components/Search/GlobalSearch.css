@@ -213,6 +213,14 @@
   -webkit-appearance: none;
   appearance: none;
 }
+.gs-input:focus,
+.gs-input:focus-visible {
+  outline: none; /* la barra completa muestra el foco con su línea de luz */
+}
+.gs-bar:focus-within .gs-bar__scan {
+  height: 3px;
+  box-shadow: 0 0 12px var(--gs-cyan);
+}
 .gs-input::placeholder {
   color: var(--muted);
   opacity: 0.85;
