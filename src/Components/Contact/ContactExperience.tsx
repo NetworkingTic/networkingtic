@@ -323,7 +323,7 @@ export const ContactExperience = ({ c }: { c: ContactContent }) => {
     if (busy.current) return;
     busy.current = true;
     setPhase("packing");
-    showStage();
+    window.setTimeout(showStage, 60); // después de pintar el escenario y de soltar el toque
     if (!submissionId.current) submissionId.current = newSubmissionId(); // se conserva al reintentar
 
     let reply: ServerReply | null = null;
