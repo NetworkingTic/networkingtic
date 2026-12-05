@@ -8,6 +8,7 @@ import { Link as RouterLink, NavLink } from "react-router-dom";
 import { Brand } from "../Brand/Brand";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { useThemeMode } from "../../theme/ThemeContext";
+import { GlobalSearch, SearchTrigger } from "../Search/GlobalSearch";
 import "./Navbar.css";
 
 const LanguageSwitch = () => {
@@ -44,6 +45,7 @@ const ThemeToggle = () => {
 export const Navbar = () => {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -98,6 +100,8 @@ export const Navbar = () => {
               <span className="ntab__label">{l.label}</span>
             </NavLink>
           ))}
+          {/* Buscador global: lupa inmediatamente después de Contacto (no desplaza las pestañas) */}
+          <SearchTrigger variant="tab" expanded={searchOpen} onOpen={() => setSearchOpen(true)} />
         </nav>
 
         <div className="site-header__tools">
@@ -106,6 +110,7 @@ export const Navbar = () => {
           <RouterLink to="/contactanos" className="btn btn-primary header-cta">
             {t.nav.cta}
           </RouterLink>
+          <SearchTrigger variant="icon" expanded={searchOpen} onOpen={() => setSearchOpen(true)} />
           <IconButton className="menu-btn" aria-label={t.nav.openMenu} onClick={() => setOpen(true)} sx={{ color: "inherit" }}>
             <MenuIcon />
           </IconButton>
@@ -138,12 +143,22 @@ export const Navbar = () => {
                 <span className="ntab__label">{l.label}</span>
               </NavLink>
             ))}
+            <SearchTrigger
+              variant="drawer"
+              expanded={searchOpen}
+              onOpen={() => {
+                setOpen(false);
+                setSearchOpen(true);
+              }}
+            />
           </nav>
           <RouterLink to="/contactanos" className="btn btn-primary" onClick={() => setOpen(false)}>
             {t.nav.cta}
           </RouterLink>
         </div>
       </Drawer>
+
+      <GlobalSearch open={searchOpen} onOpen={() => setSearchOpen(true)} onClose={() => setSearchOpen(false)} />
     </header>
   );
 };
