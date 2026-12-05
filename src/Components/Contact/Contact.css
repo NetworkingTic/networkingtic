@@ -285,6 +285,7 @@
 /* Tarjeta del formulario con borde de luz que gira */
 .ct-form-card {
   position: relative;
+  scroll-margin-top: calc(var(--nav-h) + 12px);
   border-radius: 22px;
   padding: clamp(1.25rem, 3vw, 2rem);
   isolation: isolate;

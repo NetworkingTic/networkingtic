@@ -287,6 +287,15 @@ export const ContactExperience = ({ c }: { c: ContactContent }) => {
   const submissionId = useRef("");
   const honeypot = useRef<HTMLInputElement>(null);
   const busy = useRef(false); // bloquea envíos duplicados por doble clic o doble toque
+  const cardRef = useRef<HTMLDivElement>(null);
+  // En celular el formulario es alto: si la parte de arriba de la tarjeta no se ve,
+  // se sube hasta ella para que el visitante vea el sobre y la confirmación.
+  const showStage = () => {
+    const el = cardRef.current;
+    if (!el) return;
+    const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
+    if (el.getBoundingClientRect().top < navH) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   const mounted = useRef(true);
   useEffect(() => {
     startedAt.current = Date.now();
@@ -314,6 +323,7 @@ export const ContactExperience = ({ c }: { c: ContactContent }) => {
     if (busy.current) return;
     busy.current = true;
     setPhase("packing");
+    showStage();
     if (!submissionId.current) submissionId.current = newSubmissionId(); // se conserva al reintentar
 
     let reply: ServerReply | null = null;
@@ -369,7 +379,7 @@ export const ContactExperience = ({ c }: { c: ContactContent }) => {
       {(formik) => {
         const active = phase !== "idle";
         return (
-          <div className={`ct-form-card${active ? " is-active" : ""}`}>
+          <div ref={cardRef} className={`ct-form-card${active ? " is-active" : ""}`}>
             <form className="ct-form" onSubmit={formik.handleSubmit} noValidate aria-busy={phase === "packing" || phase === "flying"}>
               {/* Campo trampa para robots: invisible para las personas y para lectores de pantalla */}
               <input
