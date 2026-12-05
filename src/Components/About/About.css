@@ -406,9 +406,6 @@
 /* ==========================================================
    B. Propósito
    ========================================================== */
-.ab-purpose {
-  scroll-margin-top: var(--nav-h);
-}
 .ab-purpose__grid {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
