@@ -187,8 +187,8 @@ const EnvelopeStage = ({
             <rect x="140" y="110" width="120" height="80" rx="8" className="ct-env__body" />
             <path d="M140 110 L200 68 L260 110 Z" className="ct-env__flap-open" />
             <g className="ct-env__letter">
-              <rect x="154" y="92" width="92" height="74" rx="5" className="ct-env__paper" />
-              <path d="M166 108 H234 M166 120 H226 M166 132 H232 M166 144 H212" className="ct-env__lines" />
+              <rect x="154" y="114" width="92" height="70" rx="5" className="ct-env__paper" />
+              <path d="M166 130 H234 M166 142 H226 M166 154 H232 M166 166 H212" className="ct-env__lines" />
             </g>
             <path d="M140 110 L200 152 L260 110 L260 190 L140 190 Z" className="ct-env__pocket" />
             <path d="M140 118 L200 160 L260 118" className="ct-env__fold" />

@@ -675,7 +675,7 @@
   }
 }
 .ct-stage__svg {
-  width: min(100%, 440px);
+  width: min(100%, 540px);
   height: auto;
   overflow: visible;
 }
@@ -746,7 +746,7 @@
   stroke-linecap: round;
 }
 .ct-env__letter {
-  transform: translateY(-48px);
+  transform: translateY(-64px);
 }
 .ct-env__pocket {
   fill: #12305f;
