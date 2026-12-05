@@ -1,6 +1,6 @@
 // Textos del módulo NOSOTROS (ES / EN).
 // Solo usa información ya publicada en el sitio: misión, visión y valores originales,
-// partner Kaspersky, soporte 24/7, on-premise y nube, cobertura nacional desde Bogotá.
+// partner Kaspersky, soporte remoto y en sitio, on-premise y nube, cobertura nacional desde Bogotá.
 import type { Lang } from "./translations";
 
 export type ValueId = "responsabilidad" | "seguridad" | "claridad" | "cercania";
@@ -40,7 +40,7 @@ export const aboutContent: Record<Lang, AboutContent> = {
         "NETWORKING TIC S.A.S es una empresa colombiana de servicios de tecnología. Acompañamos a las organizaciones en el diseño, la operación y la protección de su infraestructura, para que su equipo trabaje sin interrupciones.",
       primary: "Hablemos",
       secondary: "Conozca nuestro propósito",
-      facts: ["Bogotá, Colombia · Cobertura nacional", "Partner oficial Kaspersky", "Soporte 24/7"],
+      facts: ["Bogotá, Colombia · Cobertura nacional", "Partner oficial Kaspersky"],
       coreLabel: "Infraestructura, redes y seguridad trabajando como un solo sistema",
       orbit: ["Infraestructura", "Redes", "Protección y soporte"],
     },
@@ -95,7 +95,7 @@ export const aboutContent: Record<Lang, AboutContent> = {
         },
         {
           id: "soporte",
-          title: "Soporte 24/7, remoto y en sitio",
+          title: "Soporte remoto y en sitio",
           text: "Monitoreamos, mantenemos y atendemos incidentes para que su infraestructura siga funcionando como el primer día.",
         },
         {
@@ -137,7 +137,7 @@ export const aboutContent: Record<Lang, AboutContent> = {
         "NETWORKING TIC S.A.S is a Colombian technology services company. We help organizations design, run and protect their infrastructure, so your team works without interruptions.",
       primary: "Let's talk",
       secondary: "Discover our purpose",
-      facts: ["Bogotá, Colombia · Nationwide coverage", "Official Kaspersky partner", "24/7 support"],
+      facts: ["Bogotá, Colombia · Nationwide coverage", "Official Kaspersky partner"],
       coreLabel: "Infrastructure, networking and security working as one system",
       orbit: ["Infrastructure", "Networking", "Protection & support"],
     },
@@ -192,7 +192,7 @@ export const aboutContent: Record<Lang, AboutContent> = {
         },
         {
           id: "soporte",
-          title: "24/7 support, remote and on-site",
+          title: "Remote and on-site support",
           text: "We monitor, maintain and handle incidents so your infrastructure keeps running like day one.",
         },
         {
