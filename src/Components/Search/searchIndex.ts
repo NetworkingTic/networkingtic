@@ -50,7 +50,7 @@ const STOP = new Set(
 
 // Términos relacionados y sinónimos (español e inglés)
 const SYNONYMS: string[][] = [
-  ["proteccion", "proteger", "protegido", "seguridad", "seguro", "defensa", "blindaje", "protection", "security", "secure", "antivirus"],
+  ["proteccion", "proteger", "protegido", "protege", "seguridad", "seguro", "defensa", "bloquea", "bloqueamos", "bloquear", "detiene", "blindaje", "protection", "security", "secure", "antivirus", "block"],
   ["ransomware", "antirransomware", "antiransomware", "secuestro", "rescate", "cifra", "extorsion"],
   ["malware", "virus", "troyano", "troyanos", "spyware", "espia", "antimalware"],
   ["phishing", "suplantacion", "fraude", "estafa", "correo", "email", "mail"],
@@ -272,26 +272,32 @@ export const search = (query: string, lang: Lang, limit = 24): Result[] => {
     let hit = 0;
     let direct = 0;
     const used: string[] = [];
+    const fieldScore = (cand: string) => {
+      let s = 0;
+      (Object.keys(FIELD_WEIGHT) as (keyof typeof FIELD_WEIGHT)[]).forEach((field) => {
+        s += termInWords(cand, e.w[field]) * FIELD_WEIGHT[field];
+      });
+      return s;
+    };
     for (const term of terms) {
-      let best = 0;
-      let bestDirect = false;
-      const candidates: [string, number][] = [[term, 1], ...(SYN_MAP.get(stem(term)) ?? SYN_MAP.get(term) ?? []).map((s) => [s, 0.65] as [string, number])];
-      for (const [cand, factor] of candidates) {
-        let s = 0;
-        (Object.keys(FIELD_WEIGHT) as (keyof typeof FIELD_WEIGHT)[]).forEach((field) => {
-          s += termInWords(cand, e.w[field]) * FIELD_WEIGHT[field];
-        });
-        s *= factor;
-        if (s > best) {
-          best = s;
-          bestDirect = factor === 1;
-        }
+      // Coincidencia con la palabra escrita (manda) + un aporte menor de términos relacionados
+      const own = fieldScore(term);
+      let syn = 0;
+      for (const cand of SYN_MAP.get(stem(term)) ?? SYN_MAP.get(term) ?? []) {
+        const s = fieldScore(cand);
         if (s > 0) used.push(cand);
+        syn = Math.max(syn, s);
       }
-      if (best > 0) {
+      if (own > 0) {
+        used.push(term);
+        direct++;
+        // la palabra exacta en el título pesa mucho más
+        if (e.w.title.some((w) => w === term || stem(w) === stem(term))) score += 14;
+      }
+      const termScore = own + syn * (own > 0 ? 0.25 : 0.55);
+      if (termScore > 0) {
         hit++;
-        if (bestDirect) direct++;
-        score += best;
+        score += termScore;
       }
     }
     if (!hit) continue;
@@ -308,7 +314,9 @@ export const search = (query: string, lang: Lang, limit = 24): Result[] => {
     seen.add(key);
     out.push({ entry: e, score, related: direct === 0, terms: [...new Set(used)] });
   }
-  return out.sort((x, y) => y.score - x.score).slice(0, limit);
+  // Solo resultados relevantes: se descartan los muy lejanos al mejor
+  const top = Math.max(0, ...out.map((r) => r.score));
+  return out.filter((r) => r.score >= top * 0.2).sort((x, y) => y.score - x.score).slice(0, limit);
 };
 
 /* ---------------- Fragmento con la coincidencia ---------------- */
