@@ -5,29 +5,15 @@ import { Alert, CircularProgress, Snackbar, TextField } from "@mui/material";
 import { useLanguage } from "../../i18n/LanguageContext";
 import "./ContactForm.css";
 
-// URL /exec del Google Apps Script PROPIO de NETWORKING TIC (ver google-apps-script/Code.gs).
-// Guarda cada mensaje en la hoja REGISTRO_CONTACTOS_PLATAFORMA y avisa por Gmail.
-// Es una dirección pública por diseño: no contiene contraseñas ni credenciales.
-// Se puede cambiar sin tocar el código con la variable VITE_CONTACT_ENDPOINT.
-const CONTACT_ENDPOINT: string =
-  import.meta.env.VITE_CONTACT_ENDPOINT ??
-  "https://script.google.com/macros/s/AKfycbwLLvIW_-oV65aUSjevhd4Cswuwg9v6yKU29Rgk9J4z3rQPk96iZjy0I1cKD5H66A-7Uw/exec";
-
-const TIMEOUT_MS = 20000;
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-// Los nombres de campo se mantienen igual que antes para no romper la hoja de Google.
-type Values = {
-  Nombre: string;
-  Email: string;
-  NombreEmpresa: string;
-  Telefono: string;
-  Ciudad: string;
-  Mensaje: string;
-};
-
-const initialValues: Values = { Nombre: "", Email: "", NombreEmpresa: "", Telefono: "", Ciudad: "", Mensaje: "" };
+import {
+  CONTACT_MAX,
+  type ContactValues as Values,
+  EMAIL_REGEX,
+  initialContactValues as initialValues,
+  newSubmissionId as newId,
+  PHONE_REGEX,
+  postContact,
+} from "./contactApi";
 
 export const ContactForm = () => {
   const { t } = useLanguage();
@@ -44,50 +30,27 @@ export const ContactForm = () => {
     startedAt.current = Date.now();
   }, []);
 
-  const newId = () =>
-    typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID()
-      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-
   const validate = (v: Values) => {
     const e: FormikErrors<Values> = {};
     if (!v.Nombre.trim()) e.Nombre = f.errors.name;
     if (!v.Email.trim()) e.Email = f.errors.email;
     else if (!EMAIL_REGEX.test(v.Email.trim())) e.Email = f.errors.emailInvalid;
-    if (v.Telefono && !/^[\d\s+()-]{7,20}$/.test(v.Telefono)) e.Telefono = f.errors.phone;
+    if (v.Telefono && !PHONE_REGEX.test(v.Telefono)) e.Telefono = f.errors.phone;
     if (!v.Mensaje.trim()) e.Mensaje = f.errors.message;
     return e;
   };
 
-  type ServerReply = { ok?: boolean; id?: string | null; code?: string; fields?: Record<string, string> };
-
   // Envía el mensaje y espera la confirmación REAL del script (no se simula el éxito).
   // Se usa texto plano para que el navegador no haga una consulta previa (CORS) que Apps Script no admite.
   const send = async (values: Values, setErrors: (e: FormikErrors<Values>) => void) => {
-    if (!CONTACT_ENDPOINT) {
-      console.error("Formulario sin configurar: falta VITE_CONTACT_ENDPOINT");
-      setStatus("error");
-      return false;
-    }
     if (!submissionId.current) submissionId.current = newId(); // se conserva si hay que reintentar
-
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
-      const res = await fetch(CONTACT_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          ...values,
-          origen: `${pathname} | ${lang}`,
-          website: honeypot.current?.value ?? "",
-          elapsedMs: Date.now() - startedAt.current,
-          submissionId: submissionId.current,
-        }),
-        redirect: "follow",
-        signal: controller.signal,
+      const reply = await postContact(values, {
+        origen: `${pathname} | ${lang}`,
+        website: honeypot.current?.value ?? "",
+        elapsedMs: Date.now() - startedAt.current,
+        submissionId: submissionId.current,
       });
-      const reply = (await res.json()) as ServerReply;
 
       if (reply.ok) {
         setStatus("success");
@@ -115,8 +78,6 @@ export const ContactForm = () => {
       console.error("Error al enviar el formulario:", err);
       setStatus("error");
       return false;
-    } finally {
-      window.clearTimeout(timer);
     }
   };
 
@@ -135,7 +96,7 @@ export const ContactForm = () => {
         }}
       >
         {({ values, errors, touched, handleChange, handleBlur, handleSubmit, isSubmitting }) => {
-          const MAX: Record<keyof Values, number> = { Nombre: 100, Email: 254, NombreEmpresa: 150, Telefono: 20, Ciudad: 80, Mensaje: 3000 };
+          const MAX = CONTACT_MAX;
           const field = (name: keyof Values, label: string, extra: Record<string, unknown> = {}) => (
             <TextField
               name={name}
