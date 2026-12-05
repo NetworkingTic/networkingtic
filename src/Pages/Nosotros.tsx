@@ -13,6 +13,7 @@ import BuildIcon from "@mui/icons-material/BuildOutlined";
 import AutorenewIcon from "@mui/icons-material/AutorenewOutlined";
 import visionImg from "@assets/vision-mision.jpg";
 import { useLanguage } from "../i18n/LanguageContext";
+import { useThemeMode } from "../theme/ThemeContext";
 import { aboutContent, DiffId } from "../i18n/aboutContent";
 import { CONTACT } from "../data/contact";
 import { NeuralBackground } from "../Components/NeuralBackground/NeuralBackground";
@@ -28,6 +29,9 @@ const DIFF_ICON: Record<DiffId, ReactNode> = {
   hibrido: <CloudSyncIcon />,
   integral: <HubIcon />,
 };
+// Red neuronal del encabezado en tonos más profundos para el tema claro
+const LIGHT_NET = { primary: "#1f6fe0", secondary: "#0891b2", node: "#4f8fe8" };
+
 const STEP_ICON = [<SearchIcon key="s" />, <DescriptionIcon key="d" />, <BuildIcon key="b" />, <AutorenewIcon key="a" />];
 
 // Luz que sigue al puntero (o al dedo) dentro de la tarjeta
@@ -50,6 +54,7 @@ const Head = ({ title, lead }: { title: string; lead?: string }) => (
 
 export const Nosotros = () => {
   const { lang, t } = useLanguage();
+  const { mode } = useThemeMode();
   const c = aboutContent[lang];
   const steps = t.process.steps;
 
@@ -57,7 +62,7 @@ export const Nosotros = () => {
     <main id="contenido" className="page ab">
       {/* A. Quiénes somos */}
       <section className="ab-hero">
-        <NeuralBackground className="ab-hero__net" />
+        <NeuralBackground key={mode} className="ab-hero__net" palette={mode === "light" ? LIGHT_NET : undefined} />
         <div className="ab-hero__glow" aria-hidden="true" />
         <div className="wrap ab-hero__grid">
           <div className="ab-hero__copy">

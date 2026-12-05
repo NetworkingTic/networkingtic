@@ -1239,3 +1239,221 @@
     font-size: 0.8rem;
   }
 }
+
+/* ==========================================================
+   Tema claro — mismos efectos, tonos claros
+   (el tema oscuro usa los valores de arriba)
+   ========================================================== */
+:root:not([data-theme="dark"]) .ab {
+  --ab-line: rgba(20, 80, 160, 0.14);
+  --ab-line-2: rgba(20, 80, 160, 0.26);
+  --ab-ink: #0d2131;
+  --ab-muted: #4d6178;
+  --ab-blue: #1f6fe0;
+  --ab-cyan: #0891b2;
+  background:
+    radial-gradient(1100px 700px at 85% -5%, rgba(47, 140, 255, 0.14), transparent 60%),
+    radial-gradient(900px 600px at -10% 40%, rgba(106, 92, 255, 0.07), transparent 60%),
+    linear-gradient(180deg, #f6f9ff 0%, #e8f0fb 50%, #f6f9ff 100%);
+}
+:root:not([data-theme="dark"]) .ab h1,
+:root:not([data-theme="dark"]) .ab h2,
+:root:not([data-theme="dark"]) .ab h3 {
+  color: #0b1d36;
+}
+:root:not([data-theme="dark"]) .ab-glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(238, 245, 255, 0.72));
+  box-shadow: 0 18px 40px -28px rgba(31, 111, 224, 0.45), inset 0 1px 0 #fff;
+}
+:root:not([data-theme="dark"]) .ab-btn--ghost {
+  background: rgba(255, 255, 255, 0.75);
+}
+@media (hover: hover) {
+  :root:not([data-theme="dark"]) .ab-btn--ghost:hover {
+    border-color: rgba(31, 111, 224, 0.5);
+    background: rgba(31, 111, 224, 0.08);
+  }
+}
+
+/* Encabezado */
+:root:not([data-theme="dark"]) .ab-hero__net {
+  opacity: 0.5;
+}
+:root:not([data-theme="dark"]) .ab-hero__glow {
+  background:
+    radial-gradient(520px 420px at 76% 50%, rgba(14, 165, 233, 0.12), transparent 70%),
+    linear-gradient(90deg, rgba(246, 249, 255, 0.92) 0%, rgba(246, 249, 255, 0.45) 55%, transparent 100%);
+}
+:root:not([data-theme="dark"]) .ab-kicker {
+  color: #0b5cad;
+  background: rgba(255, 255, 255, 0.8);
+}
+:root:not([data-theme="dark"]) .ab-hero h1 {
+  background: linear-gradient(100deg, #0b1d36 30%, #1f6fe0 75%, #0891b2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+:root:not([data-theme="dark"]) .ab-facts li {
+  color: #1d3557;
+  background: rgba(255, 255, 255, 0.8);
+}
+:root:not([data-theme="dark"]) .ab-core__ring {
+  stroke: rgba(31, 111, 224, 0.22);
+}
+:root:not([data-theme="dark"]) .ab-core__ring--outer {
+  stroke: rgba(8, 145, 178, 0.35);
+}
+:root:not([data-theme="dark"]) .ab-core__orbit {
+  stroke: rgba(31, 111, 224, 0.35);
+}
+:root:not([data-theme="dark"]) .ab-core__sat {
+  fill: #1f6fe0;
+  filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.8));
+}
+:root:not([data-theme="dark"]) .ab-core__trail {
+  fill: #0ea5e9;
+}
+:root:not([data-theme="dark"]) .ab-core__pulse {
+  stroke: #0ea5e9;
+}
+:root:not([data-theme="dark"]) .ab-core__label {
+  color: #0d2131;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10px 30px -14px rgba(31, 111, 224, 0.5);
+}
+
+/* Propósito */
+:root:not([data-theme="dark"]) .ab-frame {
+  box-shadow: 0 30px 70px -34px rgba(31, 111, 224, 0.55);
+}
+:root:not([data-theme="dark"]) .ab-mission .ab-words {
+  color: #1d3557;
+}
+
+/* Valores */
+:root:not([data-theme="dark"]) .ab-hint,
+:root:not([data-theme="dark"]) .ab-step__num {
+  color: #1f6fe0;
+}
+:root:not([data-theme="dark"]) .ab-values__map {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(31, 111, 224, 0.1), transparent 60%),
+    linear-gradient(rgba(31, 111, 224, 0.07) 1px, transparent 1px) 0 0 / 30px 30px,
+    linear-gradient(90deg, rgba(31, 111, 224, 0.07) 1px, transparent 1px) 0 0 / 30px 30px,
+    rgba(255, 255, 255, 0.6);
+}
+:root:not([data-theme="dark"]) .ab-link__base {
+  stroke: rgba(31, 111, 224, 0.25);
+}
+:root:not([data-theme="dark"]) .ab-link__flow {
+  stroke: #0ea5e9;
+}
+:root:not([data-theme="dark"]) .ab-link__packet {
+  fill: #1f6fe0;
+}
+:root:not([data-theme="dark"]) .ab-values__ring {
+  stroke: rgba(8, 145, 178, 0.3);
+}
+:root:not([data-theme="dark"]) .ab-values__core {
+  background: radial-gradient(circle at 40% 35%, #7dd3fc, #1f6fe0 55%, #0b3d91 100%);
+  border-color: rgba(14, 165, 233, 0.6);
+}
+:root:not([data-theme="dark"]) .ab-value {
+  background: rgba(255, 255, 255, 0.92);
+}
+:root:not([data-theme="dark"]) .ab-value.is-active {
+  background: #ffffff;
+  border-color: rgba(14, 165, 233, 0.7);
+  box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.25), 0 12px 32px -8px rgba(14, 165, 233, 0.55);
+}
+:root:not([data-theme="dark"]) .ab-value__icon,
+:root:not([data-theme="dark"]) .ab-diff__icon {
+  color: #1f6fe0;
+  background: rgba(31, 111, 224, 0.08);
+  border-color: rgba(31, 111, 224, 0.22);
+}
+:root:not([data-theme="dark"]) .ab-value.is-active .ab-value__icon {
+  color: #fff;
+  background: linear-gradient(135deg, #0ea5e9, #1f6fe0);
+}
+:root:not([data-theme="dark"]) .ab-values__icon {
+  color: #fff;
+  background: linear-gradient(135deg, #0ea5e9, #1f6fe0);
+  box-shadow: 0 10px 30px -8px rgba(14, 165, 233, 0.6);
+}
+:root:not([data-theme="dark"]) .ab-values__text {
+  color: #1d3557;
+}
+:root:not([data-theme="dark"]) .ab-values__dots button {
+  background: rgba(31, 111, 224, 0.22);
+}
+:root:not([data-theme="dark"]) .ab-values__dots button.is-on {
+  background: var(--ab-cyan);
+}
+
+/* Diferenciales */
+:root:not([data-theme="dark"]) .ab-diff__card::before {
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(14, 165, 233, 0.13), transparent 70%);
+}
+@media (hover: hover) {
+  :root:not([data-theme="dark"]) .ab-diff__card:hover {
+    border-color: rgba(14, 165, 233, 0.45);
+    box-shadow: 0 26px 50px -28px rgba(31, 111, 224, 0.6);
+  }
+}
+
+/* Compromiso */
+:root:not([data-theme="dark"]) .ab-steps__rail {
+  background: rgba(31, 111, 224, 0.25);
+}
+:root:not([data-theme="dark"]) .ab-step__node {
+  color: #1f6fe0;
+  background: #ffffff;
+  border-color: rgba(31, 111, 224, 0.35);
+  animation-name: ab-node-lit-light;
+}
+@keyframes ab-node-lit-light {
+  0%,
+  22%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0);
+    color: #1f6fe0;
+    background: #ffffff;
+  }
+  6% {
+    box-shadow: 0 0 0 8px rgba(14, 165, 233, 0.15), 0 0 26px rgba(14, 165, 233, 0.55);
+    color: #ffffff;
+    background: #0ea5e9;
+  }
+}
+
+/* Visión */
+:root:not([data-theme="dark"]) .ab-vision__sky {
+  background: linear-gradient(180deg, #f6f9ff 0%, #dceafd 70%, #c6ddfb 100%);
+}
+:root:not([data-theme="dark"]) .ab-vision__sun {
+  background: radial-gradient(closest-side, rgba(14, 165, 233, 0.35), rgba(31, 111, 224, 0.14) 45%, transparent 75%);
+}
+:root:not([data-theme="dark"]) .ab-vision__floor {
+  background:
+    linear-gradient(rgba(31, 111, 224, 0.4) 1.5px, transparent 1.5px) 0 0 / 60px 60px,
+    linear-gradient(90deg, rgba(31, 111, 224, 0.28) 1.5px, transparent 1.5px) 0 0 / 60px 60px;
+}
+:root:not([data-theme="dark"]) .ab-vision__text {
+  color: #0b1d36;
+  text-shadow: 0 0 30px rgba(14, 165, 233, 0.25);
+}
+
+/* Cierre */
+:root:not([data-theme="dark"]) .ab-cta::after {
+  background:
+    radial-gradient(600px 300px at 50% 0%, rgba(31, 111, 224, 0.12), transparent 70%),
+    linear-gradient(160deg, #ffffff, #eef4fd);
+}
+@media (max-width: 720px) {
+  :root:not([data-theme="dark"]) .ab-hero__glow {
+    background:
+      radial-gradient(400px 300px at 50% 85%, rgba(14, 165, 233, 0.12), transparent 70%),
+      linear-gradient(180deg, rgba(246, 249, 255, 0.9) 0%, rgba(246, 249, 255, 0.5) 60%, rgba(246, 249, 255, 0.75) 100%);
+  }
+}
