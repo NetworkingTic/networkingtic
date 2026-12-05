@@ -241,9 +241,9 @@ p {
    de bienvenida (Premium Brand Intro), el explorador de Servicios (.svx), las pestañas
    del menú (.ntab) y el módulo Partner (.kp), que deben verse igual en computador y celular. */
 @media (prefers-reduced-motion: reduce) {
-  *:not(.brand-intro):not(.brand-intro *):not(.svx):not(.svx *):not(.ntab):not(.ntab *):not(.kp):not(.kp *):not(.ab):not(.ab *):not(.ct):not(.ct *),
-  *:not(.brand-intro *):not(.svx *):not(.ntab):not(.kp *):not(.ab *):not(.ct *)::before,
-  *:not(.brand-intro *):not(.svx *):not(.ntab):not(.kp *):not(.ab *):not(.ct *)::after {
+  *:not(.brand-intro):not(.brand-intro *):not(.svx):not(.svx *):not(.ntab):not(.ntab *):not(.kp):not(.kp *):not(.ab):not(.ab *):not(.ct):not(.ct *):not(.gs):not(.gs *),
+  *:not(.brand-intro *):not(.svx *):not(.ntab):not(.kp *):not(.ab *):not(.ct *):not(.gs)::before,
+  *:not(.brand-intro *):not(.svx *):not(.ntab):not(.kp *):not(.ab *):not(.ct *):not(.gs)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
