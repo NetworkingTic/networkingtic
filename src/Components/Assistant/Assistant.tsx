@@ -600,7 +600,7 @@ export const Assistant = () => {
             )}
           </div>
 
-          <form className="cb-input" onSubmit={onSubmit}>
+          <form className="cb-input" onSubmit={onSubmit} noValidate>
             {phase === "flow" && (
               <button type="button" className="cb-cancel" onClick={() => {
                 push({ from: "user", text: c.cancel });
