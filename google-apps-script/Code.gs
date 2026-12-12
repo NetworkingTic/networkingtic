@@ -25,6 +25,15 @@
  *  Funciones para ejecutar a mano desde el editor:
  *   - configurar()        → crea/ordena la pestaña "Mensajes", encabezados y formato. Ejecutar 1 vez.
  *   - probarRegistro()    → simula un envío y guarda una fila de prueba (Origen = PRUEBA INTERNA).
+ *   - configurarSolicitudes() → crea/ordena la pestaña "Solicitudes" del asistente virtual (chatbot).
+ *   - probarSolicitudes()     → guarda una solicitud de prueba de cada tipo (Origen = PRUEBA INTERNA).
+ *
+ *  ASISTENTE VIRTUAL (chatbot): los envíos con canal = "chatbot" se guardan en la pestaña
+ *  "Solicitudes" (no en "Mensajes"). Reglas fijas del servidor:
+ *   - Reunión virtual  → siempre "Reunión virtual solicitada" (no hay calendario conectado).
+ *                        Solo el equipo la cambia a "Reunión virtual confirmada".
+ *   - Visita presencial → siempre "Solicitud de visita presencial pendiente de evaluación".
+ *                        El chatbot NUNCA confirma ni reserva visitas presenciales.
  * ============================================================================
  */
 
@@ -57,6 +66,9 @@ function doPost(e) {
     if (String(data.website || '').trim() !== '') return responder_({ ok: true, id: null });
     const elapsed = Number(data.elapsedMs);
     if (!isFinite(elapsed) || elapsed < CONFIG.MIN_FILL_MS) return responder_({ ok: true, id: null });
+
+    // Asistente virtual (chatbot): va a su propia pestaña. El formulario de contacto sigue igual.
+    if (data.canal === 'chatbot') return solicitudChatbot_(data);
 
     // 2) Validación
     const campos = limpiar_(data);
@@ -280,4 +292,218 @@ function notificar_(id) {
       '<p style="margin-top:16px"><a href="' + url + '">Abrir REGISTRO_CONTACTOS_PLATAFORMA</a></p>' +
       '<p style="color:#506273;font-size:12px">Puede responder este correo directamente: la respuesta irá al correo del cliente.</p></div>',
   });
+}
+
+
+/* ============================================================================
+ *  ASISTENTE VIRTUAL (chatbot) — pestaña "Solicitudes"
+ * ========================================================================== */
+const CHAT = {
+  SHEET_NAME: 'Solicitudes',
+  HEADERS: ['ID', 'Fecha', 'Tipo', 'Estado', 'Nombre', 'Empresa', 'Correo', 'Teléfono', 'Motivo', 'Servicio de interés',
+    'Fecha preferida', 'Hora preferida', 'Ciudad / ubicación', 'Observaciones', 'Origen'],
+  // Tipo de solicitud → estado con el que SIEMPRE se registra (el chatbot no puede elegir otro)
+  TIPOS: {
+    virtual: { tipo: 'Reunión virtual', estado: 'Reunión virtual solicitada' },
+    presencial: { tipo: 'Visita presencial', estado: 'Solicitud de visita presencial pendiente de evaluación' },
+    cotizacion: { tipo: 'Cotización', estado: 'Solicitud recibida' },
+    informacion: { tipo: 'Información', estado: 'Solicitud recibida' },
+    asesor: { tipo: 'Hablar con un asesor', estado: 'Solicitud recibida' },
+  },
+  // Estados que el equipo puede elegir en la hoja
+  ESTADOS: ['Reunión virtual solicitada', 'Reunión virtual confirmada', 'Solicitud de visita presencial pendiente de evaluación',
+    'Solicitud recibida', 'Solicitud atendida'],
+  COLORES: {
+    'Reunión virtual solicitada': '#e3f2fd',
+    'Reunión virtual confirmada': '#e8f5e9',
+    'Solicitud de visita presencial pendiente de evaluación': '#fff3e0',
+    'Solicitud recibida': '#f3e5f5',
+    'Solicitud atendida': '#eeeeee',
+  },
+  // Horario de reuniones virtuales (hora de Colombia): lunes a viernes, 9:00 a 16:00, bloques de 30 min
+  HORA_INICIO: 9 * 60,
+  HORA_FIN: 16 * 60,
+  MAX: { nombre: 100, empresa: 150, correo: 254, telefono: 20, motivo: 1000, servicio: 150, ciudad: 120, observaciones: 1500, origen: 200 },
+};
+
+function solicitudChatbot_(data) {
+  const conf = CHAT.TIPOS[String(data.tipo || '')];
+  if (!conf) return responder_({ ok: false, code: 'BAD_REQUEST' });
+
+  const txt = function (v, max) {
+    return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max);
+  };
+  const c = {
+    nombre: txt(data.nombre, CHAT.MAX.nombre),
+    empresa: txt(data.empresa, CHAT.MAX.empresa),
+    correo: txt(data.correo, CHAT.MAX.correo).toLowerCase(),
+    telefono: txt(data.telefono, CHAT.MAX.telefono),
+    motivo: txt(data.motivo, CHAT.MAX.motivo),
+    servicio: txt(data.servicio, CHAT.MAX.servicio),
+    fecha: txt(data.fecha, 10),
+    hora: txt(data.hora, 5),
+    ciudad: txt(data.ciudad, CHAT.MAX.ciudad),
+    observaciones: txt(data.observaciones, CHAT.MAX.observaciones),
+    origen: txt(data.origen, CHAT.MAX.origen),
+  };
+
+  // Validación según el tipo
+  const e = {};
+  if (!c.nombre) e.nombre = 'required';
+  if (!c.correo) e.correo = 'required';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.correo)) e.correo = 'invalid';
+  if (!c.telefono) e.telefono = 'required';
+  else if (!/^[\d\s+()-]{7,20}$/.test(c.telefono)) e.telefono = 'invalid';
+  if (!c.motivo) e.motivo = 'required';
+  if (data.tipo === 'virtual') {
+    if (!c.empresa) e.empresa = 'required';
+    if (!c.servicio) e.servicio = 'required';
+    if (!fechaValida_(c.fecha)) e.fecha = 'invalid';
+    if (!horaValida_(c.hora)) e.hora = 'invalid';
+  }
+  if (data.tipo === 'presencial' && !c.ciudad) e.ciudad = 'required';
+  if ((c.motivo + ' ' + c.observaciones).match(/https?:\/\//gi) && (c.motivo + ' ' + c.observaciones).match(/https?:\/\//gi).length > 3) e.motivo = 'spam';
+  if (Object.keys(e).length) return responder_({ ok: false, code: 'VALIDATION', fields: e, canal: 'chatbot' });
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return responder_({ ok: false, code: 'BUSY', canal: 'chatbot' });
+
+  let id;
+  try {
+    const cache = CacheService.getScriptCache();
+    const submissionId = String(data.submissionId || '').slice(0, 64);
+    const huella = huella_(data.tipo + '|' + c.correo + '|' + c.motivo + '|' + c.fecha + '|' + c.hora);
+    const previo = (submissionId && cache.get('csub_' + submissionId)) || cache.get('cdup_' + huella);
+    if (previo) return responder_({ ok: true, id: previo, duplicate: true, canal: 'chatbot', estado: conf.estado });
+
+    const kCorreo = 'crate_' + huella_(c.correo);
+    const usos = Number(cache.get(kCorreo) || 0);
+    if (usos >= CONFIG.MAX_POR_CORREO) return responder_({ ok: false, code: 'RATE_LIMIT', canal: 'chatbot' });
+    const kGlobal = 'global_' + Utilities.formatDate(new Date(), 'UTC', 'yyyyMMddHHmm');
+    const usosGlobal = Number(cache.get(kGlobal) || 0);
+    if (usosGlobal >= CONFIG.MAX_GLOBAL_POR_MINUTO) return responder_({ ok: false, code: 'RATE_LIMIT', canal: 'chatbot' });
+
+    id = generarId_().replace(/^NT-/, 'NT-S-');
+    const fecha = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm:ss');
+    const origen = ('Asistente virtual' + (c.origen ? ' | ' + c.origen : '')).slice(0, CHAT.MAX.origen);
+    const esVirtual = data.tipo === 'virtual';
+    const fila = [id, fecha, conf.tipo, conf.estado, c.nombre, c.empresa, c.correo, c.telefono, c.motivo, c.servicio,
+      esVirtual ? c.fecha : '', esVirtual ? c.hora : '', c.ciudad, c.observaciones, origen].map(seguroParaHoja_);
+    hojaSolicitudes_().appendRow(fila);
+    SpreadsheetApp.flush();
+
+    if (submissionId) cache.put('csub_' + submissionId, id, CONFIG.VENTANA_DUPLICADO_SEG);
+    cache.put('cdup_' + huella, id, CONFIG.VENTANA_DUPLICADO_SEG);
+    cache.put(kCorreo, String(usos + 1), CONFIG.VENTANA_CORREO_SEG);
+    cache.put(kGlobal, String(usosGlobal + 1), 120);
+  } finally {
+    lock.releaseLock();
+  }
+
+  try {
+    notificarSolicitud_(id);
+  } catch (err) {
+    console.error('No se pudo enviar la notificación de la solicitud ' + id + ': ' + err);
+  }
+  return responder_({ ok: true, id: id, canal: 'chatbot', estado: conf.estado });
+}
+
+// Fecha AAAA-MM-DD, de lunes a viernes, desde mañana y hasta 90 días
+function fechaValida_(f) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f)) return false;
+  const p = f.split('-').map(Number);
+  const d = new Date(Date.UTC(p[0], p[1] - 1, p[2], 12));
+  if (d.getUTCMonth() !== p[1] - 1) return false;
+  const dia = d.getUTCDay();
+  if (dia === 0 || dia === 6) return false;
+  const hoy = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd');
+  const h = hoy.split('-').map(Number);
+  const diff = (d - new Date(Date.UTC(h[0], h[1] - 1, h[2], 12))) / 86400000;
+  return diff >= 1 && diff <= 90;
+}
+
+// Hora HH:MM en bloques de 30 minutos dentro del horario
+function horaValida_(h) {
+  if (!/^\d{2}:\d{2}$/.test(h)) return false;
+  const p = h.split(':').map(Number);
+  const m = p[0] * 60 + p[1];
+  return p[1] % 30 === 0 && m >= CHAT.HORA_INICIO && m + 30 <= CHAT.HORA_FIN;
+}
+
+// Devuelve la pestaña "Solicitudes"; si no existe, la crea con su formato
+function hojaSolicitudes_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ss.getSheetByName(CHAT.SHEET_NAME) || configurarSolicitudes();
+}
+
+function configurarSolicitudes() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName(CHAT.SHEET_NAME) || ss.insertSheet(CHAT.SHEET_NAME);
+  const cols = CHAT.HEADERS.length;
+  sh.getRange(1, 1, 1, cols).setValues([CHAT.HEADERS])
+    .setFontWeight('bold').setFontColor('#ffffff').setBackground('#0b5cad')
+    .setHorizontalAlignment('center').setVerticalAlignment('middle');
+  sh.setFrozenRows(1);
+  sh.setRowHeight(1, 32);
+  [190, 150, 160, 300, 180, 180, 220, 130, 320, 220, 120, 110, 170, 300, 240].forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
+  sh.getRange('B:B').setNumberFormat('@');
+  sh.getRange('K:L').setNumberFormat('@');
+  sh.getRange('I:I').setWrap(true);
+  sh.getRange('N:N').setWrap(true);
+  sh.getRange(1, 1, sh.getMaxRows(), cols).setVerticalAlignment('top');
+
+  const regla = SpreadsheetApp.newDataValidation().requireValueInList(CHAT.ESTADOS, true).setAllowInvalid(false).build();
+  sh.getRange(2, 4, sh.getMaxRows() - 1, 1).setDataValidation(regla);
+  const rango = sh.getRange(2, 1, sh.getMaxRows() - 1, cols);
+  sh.setConditionalFormatRules(Object.keys(CHAT.COLORES).map(function (estado) {
+    return SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$D2="' + estado + '"')
+      .setBackground(CHAT.COLORES[estado]).setRanges([rango]).build();
+  }));
+  console.log('Listo: la pestaña "Solicitudes" quedó configurada.');
+  return sh;
+}
+
+function notificarSolicitud_(id) {
+  const sh = hojaSolicitudes_();
+  const ultima = sh.getLastRow();
+  const v = sh.getRange(ultima, 1, 1, CHAT.HEADERS.length).getValues()[0];
+  if (v[0] !== id) return;
+  const limpio = function (x) { return String(x).replace(/^'/, ''); };
+  const tipo = limpio(v[2]);
+  const estado = limpio(v[3]);
+  const filas = CHAT.HEADERS.map(function (h, i) {
+    if (String(v[i]) === '') return '';
+    return '<tr><td style="padding:6px 12px;color:#506273;font-weight:600;vertical-align:top">' + h +
+      '</td><td style="padding:6px 12px;white-space:pre-wrap">' + escaparHtml_(limpio(v[i])) + '</td></tr>';
+  }).join('');
+  const aviso = tipo === 'Visita presencial'
+    ? '<p style="background:#fff3e0;padding:10px 12px;border-radius:6px"><b>Visita presencial pendiente de evaluación.</b> El asistente NO la confirmó: el equipo comercial decide si se realiza y se comunica con el cliente.</p>'
+    : tipo === 'Reunión virtual'
+      ? '<p style="background:#e3f2fd;padding:10px 12px;border-radius:6px"><b>Reunión virtual solicitada.</b> Pendiente de confirmación: revise su agenda, confirme con el cliente y cambie el estado a "Reunión virtual confirmada".</p>'
+      : '';
+  MailApp.sendEmail({
+    to: Session.getEffectiveUser().getEmail(),
+    replyTo: limpio(v[6]),
+    name: 'Asistente virtual NETWORKING TIC',
+    subject: '[' + estado + '] ' + limpio(v[4]) + ' (' + id + ')',
+    htmlBody: '<div style="font-family:Arial,sans-serif;font-size:14px;color:#0d2131">' +
+      '<h2 style="color:#0b5cad;margin:0 0 12px">Nueva solicitud del asistente virtual: ' + escaparHtml_(tipo) + '</h2>' + aviso +
+      '<table style="border-collapse:collapse;border:1px solid #d6dfe6">' + filas + '</table>' +
+      '<p style="margin-top:16px"><a href="' + SpreadsheetApp.getActiveSpreadsheet().getUrl() + '">Abrir REGISTRO_CONTACTOS_PLATAFORMA → pestaña Solicitudes</a></p>' +
+      '<p style="color:#506273;font-size:12px">Puede responder este correo directamente: la respuesta irá al correo del cliente.</p></div>',
+  });
+}
+
+/* Prueba interna desde el editor: una solicitud de reunión virtual y una de visita presencial */
+function probarSolicitudes() {
+  const yo = Session.getEffectiveUser().getEmail();
+  const manana = new Date(Date.now() + 86400000 * 3);
+  while (manana.getDay() === 0 || manana.getDay() === 6) manana.setDate(manana.getDate() + 1);
+  const base = { canal: 'chatbot', website: '', elapsedMs: 20000, nombre: 'Prueba interna', empresa: 'NETWORKING TIC', correo: yo,
+    telefono: '3000000000', origen: 'PRUEBA INTERNA' };
+  [
+    Object.assign({}, base, { tipo: 'virtual', motivo: 'Prueba de reunión virtual', servicio: 'Virtualización',
+      fecha: Utilities.formatDate(manana, CONFIG.TIMEZONE, 'yyyy-MM-dd'), hora: '10:00', submissionId: Utilities.getUuid() }),
+    Object.assign({}, base, { tipo: 'presencial', motivo: 'Prueba de visita presencial', ciudad: 'Bogotá', submissionId: Utilities.getUuid() }),
+  ].forEach(function (d) { console.log(doPost({ postData: { contents: JSON.stringify(d) } }).getContent()); });
 }

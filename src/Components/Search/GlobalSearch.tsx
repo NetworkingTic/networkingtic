@@ -128,7 +128,8 @@ const reveal = (el: HTMLElement) => {
   window.setTimeout(() => flash(el), 380);
 };
 
-const useJump = () => {
+// Lleva a una sección del sitio (lo usa también el asistente virtual)
+export const useJump = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const pending = useRef<Target | null>(null);
