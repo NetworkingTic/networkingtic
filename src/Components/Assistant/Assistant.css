@@ -384,7 +384,6 @@
 }
 .cb-chip--date,
 .cb-chip--time {
-  text-transform: capitalize;
   font-variant-numeric: tabular-nums;
 }
 @media (hover: hover) {

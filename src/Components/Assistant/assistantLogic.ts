@@ -10,13 +10,13 @@ const has = (text: string, list: string[]) => list.some((w) => text.includes(w))
 export const detectIntent = (raw: string): Intent => {
   const t = ` ${fold(raw).replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ")} `;
   if (/^ (cancelar|cancela|cancel|salir|detener|stop) $/.test(t)) return "cancelar";
-  const presencial = [
-    " presencial", " en persona", " visita", " visitarnos", " visiten", " vengan", " venir a", " ir a mi", " ir a nuestra",
-    " en mi oficina", " en nuestra oficina", " en nuestras oficinas", " en sus oficinas", " en la empresa", " a la empresa",
-    " on site", " onsite", " in person", " visit ", " come to",
-  ];
+  // Frases que por sí solas piden presencia física
+  const fuerte = [" presencial", " en persona", " visita", " visitarnos", " visiten", " vengan", " venir a", " vinieran", " pasen por",
+    " on site", " onsite", " in person", " visit ", " come to", " come over"];
+  // Lugares que indican presencia solo si además piden una reunión
+  const lugar = [" en mi oficina", " en nuestra oficina", " en nuestras oficinas", " en sus oficinas", " en la empresa", " a la empresa", " ir a mi", " ir a nuestra", " at our office"];
   const agenda = [" reunion", " agendar", " agenda", " cita", " videollamada", " llamada", " meet", " zoom", " teams", " meeting", " schedule", " book", " call "];
-  if (has(t, presencial) && (has(t, agenda) || has(t, [" visita", " presencial", " en persona", " visit", " in person", " on site", " onsite"]))) return "presencial";
+  if (has(t, fuerte) || (has(t, lugar) && has(t, agenda))) return "presencial";
   if (has(t, agenda)) return "virtual";
   if (has(t, [" cotiza", " cotizacion", " precio", " precios", " cuanto cuesta", " cuanto vale", " valor de", " tarifa", " quote", " price", " pricing", " how much"])) return "cotizacion";
   if (has(t, [" asesor", " humano", " persona real", " hablar con alguien", " agente", " vendedor", " comercial", " advisor", " human", " someone", " sales rep"])) return "asesor";
@@ -90,11 +90,10 @@ export const timeSlots = () => {
 
 export const formatDay = (value: string, lang: "es" | "en", long = false) => {
   const [y, m, d] = value.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(lang === "es" ? "es-CO" : "en-US", {
-    weekday: long ? "long" : "short",
-    day: "numeric",
-    month: long ? "long" : "short",
-  });
+  const s = new Date(y, m - 1, d)
+    .toLocaleDateString(lang === "es" ? "es-CO" : "en-US", { weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : "short" })
+    .replace(/\./g, "");
+  return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
 export const formatTime = (value: string, lang: "es" | "en") => {
