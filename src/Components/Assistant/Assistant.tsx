@@ -32,6 +32,9 @@ type Msg =
   | { id: number; from: "bot"; kind: "summary"; flow: FlowId; data: Partial<Record<FieldId, string>> }
   | { id: number; from: "bot"; kind: "advisor" };
 
+// Mensaje sin id (se asigna al agregarlo)
+type NewMsg = Msg extends unknown ? (Msg extends infer M ? (M extends unknown ? Omit<M, "id"> : never) : never) : never;
+
 type Flow = { id: FlowId; step: number; data: Partial<Record<FieldId, string>> };
 type Phase = "chat" | "flow" | "review" | "sending" | "info";
 
@@ -78,11 +81,11 @@ export const Assistant = () => {
   }, [lang, c.otherService]);
 
   /* ---------------- Utilidades de conversación ---------------- */
-  const push = useCallback((m: Omit<Msg, "id">) => setMsgs((list) => [...list, { ...m, id: nextId() } as Msg]), []);
+  const push = useCallback((m: NewMsg) => setMsgs((list) => [...list, { ...m, id: nextId() } as Msg]), []);
 
   // El asistente "escribe" un instante antes de responder: se siente natural y deja leer
   const say = useCallback(
-    (items: Omit<Msg, "id">[], delay = 420) => {
+    (items: NewMsg[], delay = 420) => {
       setTyping(true);
       window.setTimeout(() => {
         setTyping(false);
