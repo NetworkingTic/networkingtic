@@ -601,18 +601,28 @@ export const Assistant = () => {
           </div>
 
           <form className="cb-input" onSubmit={onSubmit} noValidate>
-            {phase === "flow" && (
-              <button type="button" className="cb-cancel" onClick={() => {
-                push({ from: "user", text: c.cancel });
-                backToMenu(c.cancelled);
-              }}>
-                {c.cancel}
-              </button>
-            )}
-            {error && (
-              <p className="cb-error" role="alert">
-                {error}
-              </p>
+            {(phase === "flow" || error) && (
+              <div className="cb-input__top">
+                {error ? (
+                  <p className="cb-error" role="alert">
+                    {error}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                {phase === "flow" && (
+                  <button
+                    type="button"
+                    className="cb-cancel"
+                    onClick={() => {
+                      push({ from: "user", text: c.cancel });
+                      backToMenu(c.cancelled);
+                    }}
+                  >
+                    {c.cancel}
+                  </button>
+                )}
+              </div>
             )}
             <div className="cb-input__row">
               {multiline ? (
